@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreUnitRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('units.manage') ?? false;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'code_token' => ['required', 'string'],
+            'type' => ['nullable', 'string', 'max:255'],
+            'location' => ['required', 'string', 'max:255'],
+            'sale_price' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
+            'description' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ];
+    }
+}
