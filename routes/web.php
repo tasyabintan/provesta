@@ -24,18 +24,20 @@ Route::redirect('/', '/login');
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('guest')->group(function (): void {
+Route::middleware('guest')->group(function () {
+    // Login
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
 
-    Route::get('/login', [
-        AuthController::class,
-        'showLogin'
-    ])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.submit');
 
-    Route::post('/login', [
-        AuthController::class,
-        'login'
-    ])->name('login.submit');
+    // Registrasi Pembeli
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
 
+    Route::post('/register', [AuthController::class, 'register'])
+        ->name('register.submit');
 });
 
 /*
