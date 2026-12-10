@@ -44,7 +44,15 @@ class AccountingUiController extends Controller
         // Kode ditampilkan sebelum disimpan. Token terenkripsi mencegah penggantian kode melalui browser.
         $previewCode = UnitCodeGenerator::generate();
 
+        $editingUnit = null;
+        if ($request->filled('edit')) {
+            abort_unless($request->user()->can('units.manage'), 403);
+            $editingUnit = Unit::query()->findOrFail($request->query('edit'));
+            abort_unless($editingUnit->status === 'available', 403, 'Hanya unit tersedia yang dapat diedit.');
+        }
+
         return view('provesta.accounting.units', [
+            'editingUnit' => $editingUnit,
             'previewCode' => $previewCode,
             'previewCodeToken' => Crypt::encryptString($previewCode . '|' . $request->user()->id),
             'items' => $query->orderBy('code')->paginate(10)->withQueryString(),
@@ -79,26 +87,80 @@ class AccountingUiController extends Controller
         return redirect()->route('provesta.accounting.units')->with('success', 'Unit berhasil ditambahkan.');
     }
 
+    public function updateUnit(Request $request, Unit $unit): RedirectResponse
+    {
+        $this->accounting($request);
+        abort_unless($request->user()->can('units.manage'), 403);
+        abort_unless($unit->status === 'available', 403, 'Hanya unit tersedia yang dapat diedit.');
+
+        $validated = $request->validate([
+            'type' => ['nullable', 'string', 'max:255'],
+            'location' => ['required', 'string', 'max:255'],
+            'sale_price' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
+            'description' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ]);
+
+        $newPath = null;
+        $oldPath = null;
+        try {
+            DB::transaction(function () use ($unit, $request, $validated, &$newPath, &$oldPath): void {
+                // Kunci baris agar status tidak berubah menjadi dipesan/terjual saat diubah.
+                $currentUnit = Unit::query()->lockForUpdate()->findOrFail($unit->getKey());
+                abort_unless($currentUnit->status === 'available', 403, 'Hanya unit tersedia yang dapat diedit.');
+
+                $data = collect($validated)->except('image')->all();
+                $oldPath = $currentUnit->image_path;
+                if ($request->hasFile('image')) {
+                    $newPath = $request->file('image')->store('units', 'public');
+                    $data['image_path'] = $newPath;
+                }
+                $currentUnit->update($data);
+            });
+        } catch (\Throwable $exception) {
+            if ($newPath) {
+                Storage::disk('public')->delete($newPath);
+            }
+            throw $exception;
+        }
+
+        if ($newPath && $oldPath && $oldPath !== $newPath) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        return redirect()->route('provesta.accounting.units')
+            ->with('success', 'Data unit dan foto berhasil diperbarui.');
+    }
+
     public function updateUnitImage(Request $request, Unit $unit): RedirectResponse
     {
         $this->accounting($request);
         abort_unless($request->user()->can('units.manage'), 403);
+        abort_unless($unit->status === 'available', 403, 'Hanya unit tersedia yang dapat diedit.');
 
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 
-        $newPath = $request->file('image')->store('units', 'public');
-        $oldPath = $unit->image_path;
-
+        $newPath = null;
+        $oldPath = null;
         try {
-            $unit->update(['image_path' => $newPath]);
+            DB::transaction(function () use ($unit, $request, &$newPath, &$oldPath): void {
+                $currentUnit = Unit::query()->lockForUpdate()->findOrFail($unit->getKey());
+                abort_unless($currentUnit->status === 'available', 403, 'Hanya unit tersedia yang dapat diedit.');
+
+                $oldPath = $currentUnit->image_path;
+                $newPath = $request->file('image')->store('units', 'public');
+                $currentUnit->update(['image_path' => $newPath]);
+            });
         } catch (\Throwable $exception) {
-            Storage::disk('public')->delete($newPath);
+            if ($newPath) {
+                Storage::disk('public')->delete($newPath);
+            }
             throw $exception;
         }
 
-        if ($oldPath) {
+        if ($oldPath && $oldPath !== $newPath) {
             Storage::disk('public')->delete($oldPath);
         }
 

@@ -32,7 +32,6 @@
     <div>
         <div class="pv7-kicker">{{ $role === 'Owner' ? 'Ringkasan Manajemen' : ($role === 'Pembeli' ? 'Portal Pembeli' : 'Operasional Accounting') }}</div>
         <h1 class="heading">Selamat datang, {{ auth()->user()->name }}!</h1>
-        <p class="lead">{{ $role === 'Owner' ? 'Pantau unit, penjualan, pembayaran, dan anggaran secara ringkas.' : ($role === 'Pembeli' ? 'Lihat informasi unit dan pemesanan milik Anda.' : 'Pantau transaksi yang membutuhkan perhatian dan data operasional terbaru.') }}</p>
     </div>
 </div>
 

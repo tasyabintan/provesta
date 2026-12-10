@@ -42,6 +42,12 @@ final class ProvestaMaterialUiController extends Controller
         return back()->with('success', 'Master data material berhasil ditambahkan.');
     }
 
+    public function edit(Request $request, Material $material): View
+    {
+        $this->authorizeWrite($request);
+        return view('provesta.materials.edit', compact('material'));
+    }
+
     public function update(Request $request, Material $material): RedirectResponse
     {
         $this->authorizeWrite($request);

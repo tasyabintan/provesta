@@ -30,10 +30,10 @@
                     <input type="hidden" name="installment_schedule_id" value="{{ $nearest['schedule_id'] }}">
                     <p class="subtle" style="margin:8px 0 0">Termin dan nominal ditentukan oleh sistem dan tidak dapat diubah.</p>
                 </div>
-                <label>Tanggal pembayaran
+                <label>Tanggal pembayaran <span class="pv-required" aria-hidden="true">*</span>
                     <input type="date" name="payment_date" value="{{ old('payment_date', now()->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" required>
                 </label>
-                <label class="form-full">Bukti transfer (JPG, PNG, atau PDF; maks. 4 MB)
+                <label class="form-full">Bukti transfer (JPG, PNG, atau PDF; maks. 4 MB) <span class="pv-required" aria-hidden="true">*</span>
                     <input type="file" name="proof" accept=".jpg,.jpeg,.png,.pdf" required>
                 </label>
                 <div class="form-full"><button type="submit" class="primary" id="send-proof">Kirim Bukti Transfer</button></div>

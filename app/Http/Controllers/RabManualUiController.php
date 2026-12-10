@@ -42,7 +42,7 @@ class RabManualUiController extends Controller
     public function store(CreateBudgetRequest $request): RedirectResponse
     {
         $budget = $this->budgets->create($request->user(), $request->validated());
-        return redirect()->route('provesta.rab.show', $budget)->with('success', 'Draft RAB berhasil dibuat. Tambahkan rincian komponen sebelum diajukan.');
+        return redirect()->route('provesta.rab.show', $budget)->with('success', 'RAB Submitted berhasil dibuat. Lengkapi komponen sebelum disetujui Owner.');
     }
 
     public function show(Request $request, Budget $budget): View
@@ -78,7 +78,7 @@ class RabManualUiController extends Controller
     {
         abort_unless($request->user()->can('budgets.manage'), 403);
         $this->budgets->submit($request->user(), $budget);
-        return redirect()->route('provesta.rab.show', $budget)->with('success', 'RAB diajukan untuk persetujuan.');
+        return redirect()->route('provesta.rab.show', $budget)->with('success', 'RAB sudah berstatus Submitted dan dapat diperiksa Owner.');
     }
 
     public function realizations(Request $request): View

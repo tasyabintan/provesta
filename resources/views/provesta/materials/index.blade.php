@@ -2,8 +2,8 @@
 @section('title', 'Master Data Material')
 @section('content')
 <h1 class="heading">Master Data Material</h1>
-<p class="lead">Kelola daftar material, satuan, dan harga acuan untuk penyusunan RAB.</p>
-<div class="notice">Harga material di sini hanya harga referensi. Perubahan harga acuan tidak mengubah komponen RAB yang sudah disetujui.</div>
+
+
 @if(auth()->user()->hasRole('Departemen Accounting'))
 <section class="panel">
     <h2>Tambah Material</h2>
@@ -19,14 +19,14 @@
 <section class="panel">
 <h2>Daftar Material</h2>
 <form class="filters" method="GET" action="{{ route('provesta.materials.index') }}"><input name="q" value="{{ $search }}" placeholder="Cari nama material"><button type="submit">Cari</button></form>
-<div class="tablewrap"><table><thead><tr><th>Nama Material</th><th>Satuan</th><th>Harga Acuan</th>@if(auth()->user()->hasRole('Departemen Accounting'))<th>Perbarui</th>@endif</tr></thead><tbody>
+<div class="tablewrap"><table><thead><tr><th>ID Material</th><th>Nama Material</th><th>Satuan</th><th>Harga Acuan</th>@if(auth()->user()->hasRole('Departemen Accounting'))<th>Tindakan</th>@endif</tr></thead><tbody>
 @forelse($materials as $material)
-<tr><td><strong>{{ $material->name }}</strong></td><td>{{ $material->unit_name }}</td><td>{{ \App\Support\DisplayMoney::idr($material->reference_price) }}</td>
+<tr><td><strong>MAT-{{ str_pad($material->id, 6, '0', STR_PAD_LEFT) }}</strong></td><td><strong>{{ $material->name }}</strong></td><td>{{ $material->unit_name }}</td><td>{{ \App\Support\DisplayMoney::idr($material->reference_price) }}</td>
 @if(auth()->user()->hasRole('Departemen Accounting'))
-<td><form method="POST" action="{{ route('provesta.materials.update', $material) }}" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">@csrf @method('PATCH')<input name="name" aria-label="Nama material" value="{{ $material->name }}" required style="width:170px;padding:9px;border:1px solid #dce0e7;border-radius:8px"><input name="unit_name" aria-label="Satuan" value="{{ $material->unit_name }}" required maxlength="30" style="width:75px;padding:9px;border:1px solid #dce0e7;border-radius:8px"><input name="reference_price" aria-label="Harga acuan" type="number" step="0.01" min="0" value="{{ $material->reference_price }}" required style="width:150px;padding:9px;border:1px solid #dce0e7;border-radius:8px"><button class="primary" type="submit">Simpan</button></form></td>
+<td><a class="primary" href="{{ route('provesta.materials.edit', $material) }}" aria-label="Edit material {{ $material->name }}" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">✎ Edit</a></td>
 @endif
 </tr>
-@empty<tr><td colspan="4" class="empty">Belum ada material.</td></tr>@endforelse
+@empty<tr><td colspan="5" class="empty">Belum ada material.</td></tr>@endforelse
 </tbody></table></div><div class="pagination">{{ $materials->links() }}</div>
 </section>
 @endsection

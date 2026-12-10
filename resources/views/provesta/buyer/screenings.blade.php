@@ -1,5 +1,5 @@
 @extends('provesta.layout')
-@section('title', 'Screening Saya')
+@section('title', 'Status Screening')
 @section('content')
 <style>
 .bp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:22px}
@@ -11,7 +11,7 @@
 @media(max-width:800px){.bp-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:550px){.bp-grid,.bp-detail{grid-template-columns:1fr}}
 </style>
-<h1 class="heading">Status Screening Saya</h1>
+<h1 class="heading">Status Screening</h1>
 <p class="lead">Riwayat keputusan screening atas profil pembeli Anda.</p>
 @if(!$buyer)<div class="bp-alert">Akun belum terhubung dengan profil pembeli. Hubungi Accounting.</div>@endif
 <section class="panel"><h2>Riwayat Screening</h2>

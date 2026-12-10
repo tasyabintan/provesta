@@ -1,5 +1,5 @@
 @extends('provesta.layout')
-@section('title', 'Detail Pemesanan Saya')
+@section('title', 'Detail Pemesanan')
 @section('content')
 <style>
 .bp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:22px}
@@ -11,7 +11,7 @@
 @media(max-width:800px){.bp-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:550px){.bp-grid,.bp-detail{grid-template-columns:1fr}}
 </style>
-<p><a class="bp-link" href="{{ route('provesta.buyer.index') }}">← Kembali ke Portal Pembeli</a></p>
+<p><a class="bp-link" href="{{ route('provesta.buyer.index') }}">← Kembali ke Riwayat Transaksi</a></p>
 <h1 class="heading">{{ $booking->booking_number }}</h1>
 <p class="lead">Detail transaksi dan jadwal cicilan unit {{ $booking->unit?->code ?? '-' }}.</p>
 <div class="bp-grid">

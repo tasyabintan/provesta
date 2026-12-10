@@ -1,5 +1,5 @@
 @extends('provesta.layout')
-@section('title', 'Portal Pembeli')
+@section('title', 'Riwayat Transaksi')
 @section('content')
 <style>
 .bp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:22px}
@@ -11,23 +11,16 @@
 @media(max-width:800px){.bp-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:550px){.bp-grid,.bp-detail{grid-template-columns:1fr}}
 </style>
-<h1 class="heading">Portal Pembeli</h1>
-<p class="lead">Informasi transaksi, pemeriksaan pembeli, dan cicilan yang terhubung dengan akun Anda.</p>
+<h1 class="heading">Riwayat Transaksi</h1>
 @if(!$buyer)
-    <div class="bp-alert" role="status">Akun ini belum terhubung dengan profil pembeli. Silakan lengkapi profil Anda terlebih dahulu. <a href="{{ route('provesta.buyer.profile') }}" style="text-decoration:underline;font-weight:700">Isi Profil Saya</a>.</div>
+    <div class="bp-alert" role="status">Akun ini belum terhubung dengan profil pembeli. Silakan lengkapi profil Anda terlebih dahulu. <a href="{{ route('provesta.buyer.profile') }}" style="text-decoration:underline;font-weight:700">Isi Profil</a>.</div>
 @else
     <div class="bp-grid">
         <div class="bp-tile"><small>Nama Pembeli</small><strong>{{ $buyer->name }}</strong></div>
-        <div class="bp-tile"><small>Jumlah Pemesanan Saya</small><strong>{{ $bookings->total() }}</strong></div>
-        <div class="bp-tile"><small>Status Pemeriksaan Terakhir</small><strong>{{ $screening ? (['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'][$screening->status] ?? $screening->status) : 'Belum ada' }}</strong></div>
+        <div class="bp-tile"><small>Jumlah Pemesanan</small><strong>{{ $bookings->total() }}</strong></div>
+        <div class="bp-tile"><small>Status Screening Terakhir</small><strong>{{ $screening ? (['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'][$screening->status] ?? $screening->status) : 'Belum ada' }}</strong></div>
     </div>
-    <div class="bp-links" style="margin-bottom:20px">
-        <a class="bp-link" href="{{ route('provesta.buyer.profile') }}">Ubah Data Diri</a>
-        <a class="bp-link" href="{{ route('provesta.buyer.screenings') }}">Status Pemeriksaan</a>
-        <a class="bp-link" href="{{ route('provesta.buyer.payments') }}">Riwayat Pembayaran Saya</a>
-        <a class="bp-link" href="{{ route('provesta.ui.units') }}">Lihat Unit Tersedia</a>
-    </div>
-    <section class="panel"><h2>Transaksi Saya</h2>
+    <section class="panel"><h2>Riwayat Transaksi</h2>
         <div class="tablewrap"><table><thead><tr><th>No. Pemesanan</th><th>Unit</th><th>Tanggal</th><th>Harga Disepakati</th><th>Status</th><th>Detail</th></tr></thead><tbody>
         @forelse($bookings as $booking)
             <tr><td>{{ $booking->booking_number }}</td><td>{{ $booking->unit?->code ?? '-' }}</td><td>{{ $booking->booking_date?->format('d/m/Y') }}</td><td>{{ \App\Support\DisplayMoney::idr($booking->agreed_price) }}</td><td><span class="badge {{ $booking->status }}">{{ ['pending'=>'Menunggu', 'confirmed'=>'Disetujui', 'rejected'=>'Ditolak', 'cancelled'=>'Dibatalkan', 'completed'=>'Selesai'][$booking->status] ?? $booking->status }}</span></td><td><a class="bp-link" href="{{ route('provesta.buyer.booking', $booking) }}">Lihat transaksi</a></td></tr>

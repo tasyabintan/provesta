@@ -1,5 +1,5 @@
 @extends('provesta.layout')
-@section('title', 'Pembayaran Saya')
+@section('title', 'Pembayaran Unit')
 @section('content')
 <style>
 .bp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:22px}
@@ -11,7 +11,7 @@
 @media(max-width:800px){.bp-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:550px){.bp-grid,.bp-detail{grid-template-columns:1fr}}
 </style>
-<h1 class="heading">Riwayat Pembayaran Saya</h1>
+<h1 class="heading">Pembayaran Unit</h1>
 <p class="lead">Hanya alokasi pembayaran yang terkait dengan pemesanan akun Anda.</p>
 @if(!$buyer)<div class="bp-alert">Akun belum terhubung dengan profil pembeli. Hubungi Accounting.</div>@endif
 <div class="bp-alert">Pembayaran yang menunggu verifikasi belum mengurangi tagihan. Jumlah yang ditampilkan adalah <strong>alokasi pembayaran untuk pemesanan Anda</strong>, bukan seluruh nominal pembayaran apabila dialokasikan ke transaksi lain.</div>

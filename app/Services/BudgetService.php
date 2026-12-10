@@ -23,7 +23,7 @@ class BudgetService
             $budget = Budget::create([
                 'unit_id' => $data['unit_id'], 'created_by' => $actor->id,
                 'budget_number' => 'TMP-'.(string) \Illuminate\Support\Str::uuid(),
-                'revision_number' => $revision, 'status' => 'draft',
+                'revision_number' => $revision, 'status' => 'submitted',
                 'is_locked' => false, 'notes' => $data['notes'] ?? null, 'total_amount' => '0.00',
             ]);
             $budget->update(['budget_number' => sprintf('RAB-%s-%06d', now()->format('Y'), $budget->id)]);
@@ -73,6 +73,8 @@ class BudgetService
         }, 3);
     }
 
+    // Kompatibilitas untuk route/API submit lama: tidak ada lagi perubahan status.
+    // Draft dan Submitted kini digabung menjadi Submitted yang tetap dapat diedit.
     public function submit(User $actor, Budget $budget): Budget
     {
         return DB::transaction(function () use ($actor, $budget): Budget {
@@ -81,9 +83,6 @@ class BudgetService
             if (!$budget->details()->exists() || DecimalAmount::cents((string) $budget->total_amount) <= 0) {
                 throw ValidationException::withMessages(['budget' => 'RAB harus memiliki komponen dan total positif.']);
             }
-            $old = $budget->toArray();
-            $budget->update(['status' => 'submitted']);
-            $this->audit($actor, 'budget.submitted', $budget, $old, $budget->toArray());
             return $budget;
         }, 3);
     }
@@ -96,6 +95,9 @@ class BudgetService
             $budget = Budget::query()->lockForUpdate()->findOrFail($budget->id);
             if ($budget->status !== 'submitted' || $budget->is_locked) {
                 throw ValidationException::withMessages(['budget' => 'Hanya RAB submitted yang belum terkunci dapat disetujui.']);
+            }
+            if (!$budget->details()->exists() || DecimalAmount::cents((string) $budget->total_amount) <= 0) {
+                throw ValidationException::withMessages(['budget' => 'RAB wajib memiliki rincian komponen dan nilai positif sebelum disetujui.']);
             }
             $old = $budget->toArray();
             $budget->update(['status' => 'approved', 'is_locked' => true, 'approved_by' => $actor->id, 'approved_at' => now()]);
@@ -112,14 +114,14 @@ class BudgetService
             if ($original->status !== 'approved' || !$original->is_locked) {
                 throw ValidationException::withMessages(['budget' => 'Revisi hanya dapat berasal dari RAB yang telah disetujui.']);
             }
-            if (Budget::where('unit_id', $unit->id)->whereIn('status', ['draft', 'submitted'])->exists()) {
+            if (Budget::where('unit_id', $unit->id)->where('status', 'submitted')->exists()) {
                 throw ValidationException::withMessages(['budget' => 'Selesaikan RAB draft/submitted yang ada sebelum revisi.']);
             }
             $revision = (int) Budget::where('unit_id', $unit->id)->max('revision_number') + 1;
             $new = Budget::create([
                 'unit_id' => $unit->id, 'created_by' => $actor->id,
                 'budget_number' => 'TMP-'.(string) \Illuminate\Support\Str::uuid(),
-                'revision_number' => $revision, 'status' => 'draft', 'is_locked' => false,
+                'revision_number' => $revision, 'status' => 'submitted', 'is_locked' => false,
                 'notes' => 'Revisi dari '.$original->budget_number,
                 'total_amount' => $original->total_amount,
             ]);
@@ -139,8 +141,8 @@ class BudgetService
 
     public function assertEditable(Budget $budget): void
     {
-        if ($budget->is_locked || $budget->status !== 'draft') {
-            throw ValidationException::withMessages(['budget' => 'RAB terkunci atau tidak berstatus draft.']);
+        if ($budget->is_locked || $budget->status !== 'submitted') {
+            throw ValidationException::withMessages(['budget' => 'Hanya RAB Submitted yang belum disetujui dapat diedit.']);
         }
     }
 
