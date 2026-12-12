@@ -116,9 +116,42 @@ class PaymentService
                 throw ValidationException::withMessages(['payment' => 'Nominal terverifikasi akan melampaui tagihan.']);
             }
             $cash = Account::query()->where('code', '1101')->where('is_active', true)->first();
-            $advance = Account::query()->where('code', '2101')->where('is_active', true)->first();
+            $recognized = $booking->revenue_recognized_at !== null;
+
+            if (
+                $recognized !== ($booking->handover_date !== null)
+            ) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Status pengakuan pendapatan tidak konsisten.',
+                ]);
+            }
+
+            if ($recognized) {
+
+                if (
+                    $locked->payment_date->format('Y-m-d')
+                        < $booking->handover_date->format('Y-m-d')
+                    || !Journal::query()
+                        ->where('source_type', Booking::class)
+                        ->where('source_id', $booking->id)
+                        ->where('status', 'posted')
+                        ->exists()
+                ) {
+                    throw ValidationException::withMessages([
+                        'payment' => 'Tanggal pembayaran atau jurnal serah terima tidak valid.',
+                    ]);
+                }
+            }
+
+            $creditCode = $recognized ? '1102' : '2101';
+
+            $advance = Account::query()
+                ->where('code', $creditCode)
+                ->where('type', $recognized ? 'asset' : 'liability')
+                ->where('is_active', true)
+                ->first();
             if (!$cash || !$advance) {
-                throw ValidationException::withMessages(['accounts' => 'Akun 1101 dan 2101 belum tersedia atau tidak aktif.']);
+                throw ValidationException::withMessages(['accounts' => 'Akun kas atau akun kredit pembayaran belum tersedia atau tidak aktif.']);
             }
             if (Journal::query()->where('source_type', Payment::class)->where('source_id', $locked->id)->exists()) {
                 throw ValidationException::withMessages(['payment' => 'Jurnal transaksi ini sudah ada.']);
@@ -140,7 +173,9 @@ class PaymentService
             ]);
             $journal->details()->create([
                 'account_id' => $advance->id, 'debit' => '0.00',
-                'credit' => DecimalAmount::format($amount), 'description' => 'Titipan pembayaran pembeli',
+                'credit' => DecimalAmount::format($amount), 'description' => $recognized
+                    ? 'Pelunasan piutang usaha'
+                    : 'Titipan pembayaran pembeli',
             ]);
             $locked->update(['status' => 'verified', 'verified_by' => $actor->id, 'verified_at' => now()]);
             if ($this->paidCents($booking, $schedule->id) === DecimalAmount::cents((string) $schedule->amount)) {

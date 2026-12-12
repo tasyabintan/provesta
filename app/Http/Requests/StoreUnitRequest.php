@@ -20,6 +20,13 @@ class StoreUnitRequest extends FormRequest
             'sale_price' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
             'description' => ['nullable', 'string'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+
+            // Validasi status pembangunan unit
+            'construction_status' => [
+                'nullable',
+                'string',
+                'in:not_started,in_progress,completed'
+            ],
         ];
     }
 }

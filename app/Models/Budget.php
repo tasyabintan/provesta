@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Budget extends Model
 {
     protected $fillable = [
+        'project_id',
         'unit_id',
         'created_by',
         'approved_by',
@@ -32,6 +33,16 @@ class Budget extends Model
         ];
     }
 
+    // Relasi baru dengan proyek pembangunan.
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(
+            ConstructionProject::class,
+            'project_id'
+        );
+    }
+
+    // Relasi lama untuk kompatibilitas fitur sebelumnya.
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class, 'unit_id');
@@ -62,7 +73,10 @@ class Budget extends Model
         return $this->hasMany(CostRealization::class);
     }
 
-    public function scopeWithStatus(Builder $query, string $status): Builder
+    public function scopeWithStatus(
+        Builder $query,
+        string $status
+    ): Builder
     {
         return $query->where('status', $status);
     }

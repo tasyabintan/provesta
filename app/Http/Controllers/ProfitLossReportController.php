@@ -10,6 +10,214 @@ class ProfitLossReportController extends Controller
 {
     public function index(Request $request): View
     {
+
+        if (true) {
+
+            $bulan = request('bulan', now()->format('Y-m'));
+
+            validator(
+                ['bulan' => $bulan],
+                ['bulan' => ['required', 'date_format:Y-m']]
+            )->validate();
+
+            $start = \Carbon\Carbon::createFromFormat(
+                'Y-m-d',
+                $bulan.'-01'
+            )->startOfDay();
+
+            $end = $start->copy()->endOfMonth();
+
+            $user = request()->user();
+
+            abort_unless(
+                $user && $user->hasAnyRole([
+                    'Owner',
+                    'Departemen Accounting',
+                ]),
+                403
+            );
+
+            $rows = \Illuminate\Support\Facades\DB::table('journal_details as d')
+                ->join('journals as j', 'j.id', '=', 'd.journal_id')
+                ->join('accounts as a', 'a.id', '=', 'd.account_id')
+                ->where('j.status', 'posted')
+                ->whereBetween('j.journal_date', [
+                    $start->toDateString(),
+                    $end->toDateString(),
+                ])
+                ->where('a.code', '1101')
+                ->select(
+                    'j.source_type',
+                    'j.source_id',
+                    'j.description',
+                    'j.journal_date',
+                    'j.journal_number'
+                )
+                ->selectRaw('SUM(d.debit) as penerimaan')
+                ->selectRaw('SUM(d.credit) as pengeluaran')
+                ->groupBy(
+                    'j.id',
+                    'j.source_type',
+                    'j.source_id',
+                    'j.description',
+                    'j.journal_date',
+                    'j.journal_number'
+                )
+                ->orderBy('j.journal_date')
+                ->orderBy('j.id')
+                ->get();
+
+            $penerimaan = [
+                'Pembayaran Pembeli' => 0,
+            ];
+
+            $pengeluaran = [
+                'Pembelian Material' => 0,
+                'Biaya Pembangunan' => 0,
+                'Beban Operasional Kantor' => 0,
+            ];
+
+            $transaksi = [];
+            $kasLainMasuk = 0;
+            $kasLainKeluar = 0;
+
+            foreach ($rows as $row) {
+
+                $masuk = (float) $row->penerimaan;
+                $keluar = (float) $row->pengeluaran;
+
+                $kategori = match ($row->source_type) {
+
+                    \App\Models\Payment::class =>
+                        'Pembayaran Pembeli',
+
+                    \App\Models\MaterialPurchase::class =>
+                        'Pembelian Material',
+
+                    \App\Models\CostRealization::class =>
+                        'Biaya Pembangunan',
+
+                    \App\Models\OperatingExpense::class =>
+                        'Beban Operasional Kantor',
+
+                    default => 'Arus Kas Lainnya',
+                };
+
+                if ($kategori === 'Pembayaran Pembeli') {
+
+                    $penerimaan[$kategori] += $masuk - $keluar;
+
+                } elseif (isset($pengeluaran[$kategori])) {
+
+                    $pengeluaran[$kategori] += $keluar - $masuk;
+
+                } else {
+
+                    $kasLainMasuk += $masuk;
+                    $kasLainKeluar += $keluar;
+                }
+
+                $transaksi[] = [
+
+                    'tanggal' => $row->journal_date,
+                    'nomor' => $row->journal_number,
+                    'keterangan' => $row->description,
+                    'kategori' => $kategori,
+                    'masuk' => $masuk,
+                    'keluar' => $keluar,
+                ];
+            }
+
+            $totalPenerimaan = array_sum($penerimaan);
+
+            $totalPembangunan =
+                $pengeluaran['Pembelian Material']
+                + $pengeluaran['Biaya Pembangunan'];
+
+            $totalOperasional =
+                $pengeluaran['Beban Operasional Kantor'];
+
+            $totalPengeluaran = array_sum($pengeluaran);
+
+            $surplus = $totalPenerimaan - $totalPengeluaran;
+
+                        $tanggal = Carbon::createFromFormat('!Y-m', $bulan);
+
+            $kelompok = [
+
+                'pendapatan' => [
+                    [
+                        'kode' => '1101',
+                        'nama' => 'Pembayaran Pembeli',
+                        'nilai' => $totalPenerimaan,
+                    ],
+                ],
+
+                'hpp' => [
+                    [
+                        'kode' => '1103',
+                        'nama' => 'Pembelian Material',
+                        'nilai' => $pengeluaran['Pembelian Material'],
+                    ],
+                    [
+                        'kode' => '1104',
+                        'nama' => 'Biaya Pembangunan',
+                        'nilai' => $pengeluaran['Biaya Pembangunan'],
+                    ],
+                ],
+
+                'beban_penjualan' => [],
+
+                'beban_administrasi' => [
+                    [
+                        'kode' => '6100',
+                        'nama' => 'Beban Operasional Kantor',
+                        'nilai' => $totalOperasional,
+                    ],
+                ],
+
+                'pendapatan_lain' => [],
+                'beban_lain' => [],
+                'pajak' => [],
+            ];
+
+            $total = [];
+
+            foreach ($kelompok as $key => $daftarAkun) {
+                $total[$key] = array_sum(
+                    array_column($daftarAkun, 'nilai')
+                );
+            }
+
+            $pendapatanBersih = $totalPenerimaan;
+
+            $labaKotor = $pendapatanBersih
+                - $totalPembangunan;
+
+            $labaOperasional = $labaKotor
+                - $totalOperasional;
+
+            $labaSebelumPajak = $labaOperasional;
+
+            $labaBersih = $surplus;
+
+            return view(
+                'provesta.reports.profit-loss',
+                compact(
+                    'bulan',
+                    'tanggal',
+                    'kelompok',
+                    'total',
+                    'pendapatanBersih',
+                    'labaKotor',
+                    'totalOperasional',
+                    'labaOperasional',
+                    'labaSebelumPajak',
+                    'labaBersih'
+                )
+            );
+        }
+
         // Hak akses Owner dan Departemen Accounting
         abort_unless(
             $request->user()->hasAnyRole([
@@ -106,7 +314,7 @@ class ProfitLossReportController extends Controller
             if ($row->type === 'revenue') {
                 if (
                     preg_match(
-                        '/bunga|lain.lain|keuntungan|non.operasional/i',
+                        '/bunga|lain.lain|keuntungan|non[\s-]?operasional/i',
                         $nama
                     )
                 ) {
@@ -142,7 +350,7 @@ class ProfitLossReportController extends Controller
                 $kelompok['beban_penjualan'][] = $akun;
             } elseif (
                 preg_match(
-                    '/bunga|kerugian|non.operasional/i',
+                    '/bunga|kerugian|non[\s-]?operasional/i',
                     $nama
                 )
             ) {

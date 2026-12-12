@@ -79,6 +79,19 @@ class BookingService
             if ($lockedBooking->allocations()->whereHas('payment', fn ($query) => $query->where('status', 'verified'))->exists()) {
                 throw ValidationException::withMessages(['booking' => 'Pemesanan yang sudah dibayar harus melalui proses pengembalian/koreksi berotorisasi.']);
             }
+            if (
+                $lockedBooking->handover_date !== null
+                || $lockedBooking->revenue_recognized_at !== null
+                || \App\Models\Journal::query()
+                    ->where('source_type', Booking::class)
+                    ->where('source_id', $lockedBooking->id)
+                    ->exists()
+            ) {
+                throw ValidationException::withMessages([
+                    'booking' => 'Properti yang sudah diserahkan tidak dapat dibatalkan langsung.',
+                ]);
+            }
+
             $lockedBooking->update(['status' => 'cancelled']);
             $unit->update(['status' => 'available']);
             AuditLog::create([

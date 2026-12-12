@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class MaterialPurchase extends Model
 {
     protected $fillable = [
+        'budget_id',
         'supplier_id',
         'recorded_by',
         'purchase_number',
@@ -24,6 +25,11 @@ class MaterialPurchase extends Model
             'purchase_date' => 'date',
             'total_amount' => 'decimal:2'
         ];
+    }
+
+    public function budget(): BelongsTo
+    {
+        return $this->belongsTo(Budget::class);
     }
 
     public function supplier(): BelongsTo

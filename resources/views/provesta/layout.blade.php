@@ -121,7 +121,7 @@ nav[role="navigation"] svg {
             @endif
 
             @unless(auth()->user()->hasRole('Owner'))
-            <a class="navlink {{ request()->routeIs('provesta.ui.home') ? 'active' : '' }}" href="{{ route('provesta.ui.home') }}">▦ &nbsp; Beranda</a>
+            <a class="navlink {{ request()->routeIs('provesta.ui.home') ? 'active' : '' }}" href="{{ route('provesta.ui.home') }}">▦ &nbsp; {{ auth()->user()->hasRole('Departemen Accounting') && !auth()->user()->hasRole('Pembeli') ? 'Dashboard' : 'Beranda' }}</a>
             @endunless
 
             @if(auth()->user()->hasRole('Pembeli'))
@@ -136,15 +136,94 @@ nav[role="navigation"] svg {
 
             @if(auth()->user()->hasRole('Departemen Accounting'))
 
-                <div class="navheading">Operasional Akuntansi</div>
+                <div class="navheading">Master Data</div>
 
-                <a class="navlink {{ request()->routeIs('provesta.accounting.units*') ? 'active' : '' }}" href="{{ route('provesta.accounting.units') }}">▤ &nbsp; Katalog Unit</a>
+                <a class="navlink {{ request()->routeIs('provesta.accounting.units*') ? 'active' : '' }}" href="{{ route('provesta.accounting.units') }}">▤ &nbsp; Data Unit</a>
 
                 <a class="navlink {{ request()->routeIs('provesta.accounting.buyers*') ? 'active' : '' }}" href="{{ route('provesta.accounting.buyers') }}">♙ &nbsp; Data Pembeli</a>
 
-                <a class="navlink {{ request()->routeIs('provesta.accounting.screenings*') ? 'active' : '' }}" href="{{ route('provesta.accounting.screenings') }}">◈ &nbsp; Pemeriksaan Pembeli</a>
+                @if(!auth()->user()->hasRole('Owner') && !auth()->user()->hasRole('Pembeli'))
+                <a class="navlink {{ request()->routeIs('provesta.materials.*') ? 'active' : '' }}" href="{{ route('provesta.materials.index') }}">▤ &nbsp; Data Material</a>
+                <a class="navlink {{ request()->routeIs('provesta.rev7.suppliers*') ? 'active' : '' }}" href="{{ route('provesta.rev7.suppliers') }}">♙ &nbsp; Data Supplier</a>
+                <a class="navlink {{ request()->routeIs('provesta.coa.*') ? 'active' : '' }}" href="{{ route('provesta.coa.index') }}">▤ &nbsp; Chart of Accounts (COA)</a>
+                @endif
 
-                <a class="navlink {{ request()->routeIs('provesta.accounting.bookings*', 'provesta.accounting.payments.*', 'provesta.rev7.transactions') ? 'active' : '' }}" href="{{ route('provesta.rev7.transactions') }}">▣ &nbsp; Transaksi</a>
+                <div class="navheading">Transaksi</div>
+
+                @php
+    $pendingScreeningCount = \App\Models\BuyerScreening::withStatus('pending')->count();
+@endphp
+
+<a class="navlink {{ request()->routeIs('provesta.accounting.screenings*') ? 'active' : '' }}"
+   href="{{ route('provesta.accounting.screenings') }}">
+
+    <span>◈ &nbsp; Screening</span>
+
+    @if($pendingScreeningCount > 0)
+        <span
+            style="margin-left:auto;min-width:22px;height:22px;padding:0 6px;background:#dc2626;color:#fff;border-radius:50px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;"
+            title="{{ $pendingScreeningCount }} screening menunggu peninjauan"
+            aria-label="{{ $pendingScreeningCount }} screening menunggu peninjauan">
+            {{ $pendingScreeningCount }}
+        </span>
+    @endif
+
+</a>
+
+                @php
+    $pendingBookingCount = \App\Models\Booking::withStatus('pending')->count();
+
+    $pendingPaymentCount = auth()->user()->can('payments.manage')
+        ? \App\Models\Payment::withStatus('pending')->count()
+        : 0;
+
+    $pendingTransactionCount = $pendingBookingCount + $pendingPaymentCount;
+@endphp
+
+<a class="navlink {{ request()->routeIs('provesta.accounting.bookings*', 'provesta.accounting.payments.*', 'provesta.rev7.transactions') ? 'active' : '' }}"
+   href="{{ route('provesta.rev7.transactions') }}">
+
+    <span>▣ &nbsp; Transaksi Penjualan</span>
+
+    @if($pendingTransactionCount > 0)
+        <span
+            style="margin-left:auto;min-width:22px;height:22px;padding:0 6px;background:#dc2626;color:#fff;border-radius:50px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;"
+            title="{{ $pendingBookingCount }} pengajuan unit dan {{ $pendingPaymentCount }} pembayaran menunggu peninjauan"
+            aria-label="{{ $pendingTransactionCount }} transaksi menunggu peninjauan">
+            {{ $pendingTransactionCount }}
+        </span>
+    @endif
+
+</a>
+
+                @if(!auth()->user()->hasRole('Owner') && !auth()->user()->hasRole('Pembeli'))
+                <a class="navlink {{ request()->routeIs('provesta.rev7.purchases*') ? 'active' : '' }}" href="{{ route('provesta.rev7.purchases') }}">▤ &nbsp; Pengeluaran</a>
+
+                <div class="navheading">Anggaran & Biaya</div>
+
+                <a class="navlink {{ request()->routeIs('provesta.rab.index', 'provesta.rab.show', 'provesta.rab.variance') ? 'active' : '' }}" href="{{ route('provesta.rab.index') }}">◫ &nbsp; RAB Unit</a>
+
+                <a class="navlink {{ request()->routeIs('provesta.rab.realizations') ? 'active' : '' }}" href="{{ route('provesta.rab.realizations') }}">◈ &nbsp; Realisasi Biaya</a>
+
+                <div class="navheading">Akuntansi</div>
+
+                <a class="navlink {{ request()->route('section') === 'journals' ? 'active' : '' }}" href="{{ route('provesta.journals.index') }}">▥ &nbsp; Jurnal Umum</a>
+
+                <div class="navheading">Laporan Manajemen</div>
+
+                <a class="navlink {{ request()->routeIs('provesta.reports.profit-loss') ? 'active' : '' }}" href="{{ route('provesta.reports.profit-loss') }}">▥ &nbsp; Laporan Laba Rugi</a>
+
+                <a class="navlink {{ request()->is('app/laporan/penjualan') ? 'active' : '' }}" href="{{ url('/app/laporan/penjualan') }}">▤ &nbsp; Laporan Penjualan</a>
+
+                <a class="navlink {{ request()->is('app/laporan/cicilan') ? 'active' : '' }}" href="{{ url('/app/laporan/cicilan') }}">▦ &nbsp; Laporan Cicilan</a>
+
+                <a class="navlink {{ request()->is('app/laporan/rab') ? 'active' : '' }}" href="{{ url('/app/laporan/rab') }}">▤ &nbsp; Laporan RAB</a>
+
+                <a class="navlink {{ request()->is('app/laporan/realisasi') ? 'active' : '' }}" href="{{ url('/app/laporan/realisasi') }}">◈ &nbsp; Laporan Realisasi</a>
+
+                <a class="navlink {{ request()->is('app/laporan/penyimpangan') ? 'active' : '' }}" href="{{ url('/app/laporan/penyimpangan') }}">⚑ &nbsp; Laporan Penyimpangan</a>
+
+                @endif
 
             @endif
 
@@ -159,38 +238,6 @@ nav[role="navigation"] svg {
                 <a class="navlink {{ request()->routeIs('provesta.reports.budgets') ? 'active' : '' }}" href="{{ route('provesta.reports.budgets') }}">▤ &nbsp; Laporan RAB</a>
                 <a class="navlink {{ request()->routeIs('provesta.reports.realizations') ? 'active' : '' }}" href="{{ route('provesta.reports.realizations') }}">◈ &nbsp; Laporan Realisasi</a>
                 <a class="navlink {{ request()->routeIs('provesta.reports.exceptions') ? 'active' : '' }}" href="{{ route('provesta.reports.exceptions') }}">⚑ &nbsp; Laporan Penyimpangan</a>
-            @elseif(auth()->user()->hasRole('Departemen Accounting'))
-                {{-- Accounting: semua menu operasional dan laporan tetap seperti sebelumnya --}}
-            @unless(auth()->user()->hasRole('Pembeli'))
-
-                <a class="navlink {{ request()->routeIs('provesta.materials.*') ? 'active' : '' }}" href="{{ route('provesta.materials.index') }}">▤ &nbsp; Material</a>
-                <a class="navlink {{ request()->routeIs('provesta.rev7.suppliers*') ? 'active' : '' }}" href="{{ route('provesta.rev7.suppliers') }}">♙ &nbsp; Supplier</a>
-                <a class="navlink {{ request()->routeIs('provesta.rev7.purchases*') ? 'active' : '' }}" href="{{ route('provesta.rev7.purchases') }}">▤ &nbsp; Pembelian Material</a>
-
-                <a class="navlink {{ request()->routeIs('provesta.rab.index', 'provesta.rab.show', 'provesta.rab.variance') ? 'active' : '' }}" href="{{ route('provesta.rab.index') }}">◫ &nbsp; RAB Unit</a>
-
-                <a class="navlink {{ request()->routeIs('provesta.rab.realizations') ? 'active' : '' }}" href="{{ route('provesta.rab.realizations') }}">◈ &nbsp; Realisasi Biaya</a>
-
-                <a class="navlink {{ request()->routeIs('provesta.coa.*') ? 'active' : '' }}" href="{{ route('provesta.coa.index') }}">▤ &nbsp; Master Data COA</a>
-
-                
-<a class="navlink {{ request()->route('section') === 'journals' ? 'active' : '' }}" href="{{ route('provesta.journals.index') }}">▥ &nbsp; Jurnal Umum</a>
-
-
-
-                <div class="navheading">Laporan Manajemen</div>
-
-                <a class="navlink {{ request()->routeIs('provesta.reports.profit-loss') ? 'active' : '' }}" href="{{ route('provesta.reports.profit-loss') }}">▥ &nbsp; Laporan Laba Rugi</a>
-
-                <a class="navlink {{ request()->is('app/laporan/penjualan') ? 'active' : '' }}" href="{{ url('/app/laporan/penjualan') }}">▤ &nbsp; Laporan Penjualan</a>
-
-
-                <a class="navlink {{ request()->is('app/laporan/cicilan') ? 'active' : '' }}" href="{{ url('/app/laporan/cicilan') }}">▦ &nbsp; Laporan Cicilan</a>
-
-                <a class="navlink {{ request()->is('app/laporan/rab') ? 'active' : '' }}" href="{{ url('/app/laporan/rab') }}">▤ &nbsp; Laporan RAB</a>
-                <a class="navlink {{ request()->is('app/laporan/realisasi') ? 'active' : '' }}" href="{{ url('/app/laporan/realisasi') }}">◈ &nbsp; Laporan Realisasi</a>
-                <a class="navlink {{ request()->is('app/laporan/penyimpangan') ? 'active' : '' }}" href="{{ url('/app/laporan/penyimpangan') }}">⚑ &nbsp; Laporan Penyimpangan</a>
-            @endunless
             @endif
 
         </nav>
@@ -215,7 +262,20 @@ nav[role="navigation"] svg {
 
             @endif
 
-            @yield('content')
+            @if(auth()->check()
+    && auth()->user()->hasRole('Owner')
+    && request()->routeIs('provesta.rab.*'))
+
+    <div style="margin-bottom:16px">
+        <a class="primary"
+            href="{{ route('provesta.property.index') }}">
+            Persetujuan Alokasi Biaya Properti
+        </a>
+    </div>
+
+@endif
+
+@yield('content')
 
         </main>
 

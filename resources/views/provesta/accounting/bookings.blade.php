@@ -23,6 +23,54 @@
 </form>
 @elseif($item->status === 'confirmed' || $item->status === 'completed')
 <a href="{{ route('provesta.accounting.installments.show', $item) }}">Lihat jadwal</a>
+
+@if($item->is_handed_over)
+    <div style="margin-top:8px;color:#17633d">
+        Sudah Serah Terima
+        <br>{{ $item->handover_date->format('d/m/Y') }}
+        <br>{{ $item->handover_reference }}
+    </div>
+@elseif($item->status === 'confirmed'
+    && $item->unit?->is_ready_for_handover
+    && auth()->user()->hasRole('Departemen Accounting')
+    && auth()->user()->can('sales.manage'))
+
+    <form method="POST"
+        action="{{ route('provesta.property.handover', $item) }}"
+        style="display:grid;gap:8px;margin-top:12px;min-width:220px">
+
+        @csrf
+
+        <label>
+            Tanggal serah terima
+            <input type="date"
+                name="date"
+                max="{{ now()->toDateString() }}"
+                required>
+        </label>
+
+        <label>
+            Nomor BAST
+            <input name="reference" maxlength="255" required>
+        </label>
+
+        <label>
+            <input type="checkbox"
+                name="confirmed" value="1" required>
+            Pengendalian properti telah diserahkan.
+        </label>
+
+        <button type="submit" class="primary"
+            onclick="return confirm('Catat serah terima, pendapatan dan HPP?')">
+            Serah Terima
+        </button>
+
+    </form>
+@else
+    <div style="margin-top:8px;font-size:12px;color:#657084">
+        Menunggu finalisasi pembangunan.
+    </div>
+@endif
 @else - @endif
 </td>
 </tr>
