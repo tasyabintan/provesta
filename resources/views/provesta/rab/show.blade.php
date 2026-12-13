@@ -1237,11 +1237,11 @@
                             </span>
 
                             <input
-                                type="text"
+                                type="date"
                                 name="period"
-                                maxlength="30"
+                                id="period"
                                 value="{{ old('period') }}"
-                                placeholder="Contoh: 2026-12">
+                            
 
                         </label>
 

@@ -19,6 +19,7 @@ class CreateBudgetRequest extends FormRequest
             'project_name' => [
                 'required',
                 'string',
+                'min:10',
                 'max:255',
             ],
 
