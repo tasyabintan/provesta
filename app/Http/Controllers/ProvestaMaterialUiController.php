@@ -34,9 +34,12 @@ final class ProvestaMaterialUiController extends Controller
     {
         $this->authorizeWrite($request);
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'unit_name' => ['required', 'string', 'max:30'],
-            'reference_price' => ['required', 'numeric', 'min:0', 'max:99999999999999.99', 'decimal:0,2'],
+            'name' => ['required', 'string', 'min:3', 'max:255'],
+            'unit_name' => ['required', 'string', 'min:1', 'max:30'],
+            'reference_price' => ['required', 'numeric', 'gt:0', 'max:99999999999999.99', 'decimal:0,2'],
+        ], [
+            'name.min' => 'Nama material minimal 3 karakter.',
+            'reference_price.gt' => 'Harga acuan harus lebih dari Rp0.',
         ]);
         Material::query()->create($data);
         return back()->with('success', 'Master data material berhasil ditambahkan.');
@@ -52,9 +55,12 @@ final class ProvestaMaterialUiController extends Controller
     {
         $this->authorizeWrite($request);
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'unit_name' => ['required', 'string', 'max:30'],
-            'reference_price' => ['required', 'numeric', 'min:0', 'max:99999999999999.99', 'decimal:0,2'],
+            'name' => ['required', 'string', 'min:3', 'max:255'],
+            'unit_name' => ['required', 'string', 'min:1', 'max:30'],
+            'reference_price' => ['required', 'numeric', 'gt:0', 'max:99999999999999.99', 'decimal:0,2'],
+        ], [
+            'name.min' => 'Nama material minimal 3 karakter.',
+            'reference_price.gt' => 'Harga acuan harus lebih dari Rp0.',
         ]);
         $material->update($data);
         return back()->with('success', 'Master data material berhasil diperbarui.');

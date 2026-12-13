@@ -54,6 +54,21 @@ final class BuyerPaymentProofController extends Controller
             ->findOrFail($data['installment_schedule_id']);
         abort_unless($booking->status === 'confirmed', 422);
 
+        // Tanggal pembayaran wajib paling lambat saat jatuh tempo termin.
+        // Validasi dilakukan di server agar tidak bisa dilewati melalui DevTools/API.
+        $tanggalJatuhTempo = $schedule->due_date?->format('Y-m-d');
+        if ($tanggalJatuhTempo === null) {
+            throw ValidationException::withMessages([
+                'payment_date' => 'Tanggal jatuh tempo termin tidak tersedia. Hubungi Accounting.',
+            ]);
+        }
+        if ($data['payment_date'] > $tanggalJatuhTempo) {
+            throw ValidationException::withMessages([
+                'payment_date' => 'Tanggal pembayaran tidak boleh melewati tanggal jatuh tempo ('
+                    . $schedule->due_date->format('d/m/Y') . ').',
+            ]);
+        }
+
         // Verifikasi bahwa termin belum memiliki pembayaran pending.
         if (PaymentAllocation::query()->where('booking_id', $booking->id)
             ->where('installment_schedule_id', $schedule->id)
