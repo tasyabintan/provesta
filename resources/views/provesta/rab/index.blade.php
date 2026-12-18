@@ -624,7 +624,7 @@
                             <input
                                 type="text"
                                 name="project_name"
-                                maxlength="255"
+                                maxlength="50"
                                 value="{{ old('project_name') }}"
                                 placeholder="Contoh: Pembangunan Tahap II"
                                 required>
@@ -814,7 +814,7 @@
 
                         <textarea
                             name="notes"
-                            maxlength="2000"
+                            maxlength="80"
                             placeholder="Masukkan keterangan tambahan mengenai proyek pembangunan.">{{ old('notes') }}</textarea>
 
                     </label>

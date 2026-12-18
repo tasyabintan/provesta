@@ -20,7 +20,7 @@ class CreateBudgetRequest extends FormRequest
                 'required',
                 'string',
                 'min:10',
-                'max:255',
+                'max:50',
             ],
 
             'start_date' => [
@@ -69,7 +69,7 @@ class CreateBudgetRequest extends FormRequest
             'notes' => [
                 'nullable',
                 'string',
-                'max:2000',
+                'max:80',
             ],
         ];
     }
@@ -81,8 +81,9 @@ class CreateBudgetRequest extends FormRequest
                 'Nama proyek pembangunan wajib diisi.',
 
             'project_name.max' =>
-                'Nama proyek maksimal 255 karakter.',
-
+                'Nama proyek maksimal 50 karakter.',
+            'project_name.min' =>
+                'Nama proyek minimal 10 karakter.',
             'start_date.required' =>
                 'Tanggal mulai pembangunan wajib diisi.',
 
@@ -120,7 +121,7 @@ class CreateBudgetRequest extends FormRequest
                 'Unit tidak tersedia atau status pembangunannya tidak memenuhi syarat.',
 
             'notes.max' =>
-                'Catatan maksimal 2.000 karakter.',
+                'Catatan maksimal 80 karakter.',
         ];
     }
 }
