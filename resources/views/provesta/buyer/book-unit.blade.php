@@ -20,7 +20,7 @@
 <input type="number" name="planned_dp" min="{{ $minimumDp }}" max="{{ $maksimumDp }}" step="0.01" value="{{ old('planned_dp', '') }}" placeholder="Masukkan nominal DP" required>
 <small style="font-weight:400;color:#687588">Minimal {{ \App\Support\DisplayMoney::idr($minimumDp) }} dari harga unit.</small>
 </label>
-<label>Jumlah cicilan bulanan <span class="pv-required" aria-hidden="true">*</span><input type="number" name="installment_count" min="1" max="36" value="{{ old('installment_count', '12') }}" required></label>
+<label>Jumlah cicilan bulanan <span class="pv-required" aria-hidden="true">*</span><input type="number" name="installment_count" min="1" max="120" value="{{ old('installment_count', '12') }}" required></label>
 <label>Jatuh tempo cicilan pertama <span class="pv-required" aria-hidden="true">*</span><input type="date" name="first_due_date" min="{{ now()->toDateString() }}" value="{{ old('first_due_date', now()->addMonth()->toDateString()) }}" required></label>
 <label>Catatan (opsional)<input type="text" name="notes" maxlength="2000" value="{{ old('notes') }}"></label>
 <div class="form-full"><p>Harga mengikuti harga katalog. DP dan cicilan masih berupa rencana; pembayaran diverifikasi terpisah.</p><button class="primary" type="submit" onclick="return confirm('Kirim pengajuan pemesanan ke Accounting?')">Ajukan Pemesanan</button></div>

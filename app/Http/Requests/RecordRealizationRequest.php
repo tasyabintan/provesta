@@ -82,13 +82,14 @@ class RecordRealizationRequest extends FormRequest
             'reference_number' => [
                 'required',
                 'string',
-                'max:255',
+                'min:10',
+                'max:15',
             ],
 
             'notes' => [
                 'nullable',
                 'string',
-                'max:2000',
+                'max:80',
             ],
 
             /*
@@ -257,9 +258,10 @@ class RecordRealizationRequest extends FormRequest
 
             'details.*.unit_price' => [
                 'nullable',
-                'regex:/^(0|[1-9][0-9]{0,13})(\.[0-9]{1,2})?$/',
+                'regex:/^(0|[1-9][0-9]{0,8})(\.[0-9]{1,2})?$/',
                 'numeric',
-                'gt:0',
+                'min:10000',
+                'max:999999999',
             ],
         ];
     }
@@ -292,12 +294,15 @@ class RecordRealizationRequest extends FormRequest
             'reference_number.required' =>
                 'Nomor referensi atau bukti transaksi wajib diisi.',
 
+            'reference_number.min' =>
+                'Nomor referensi minimal 10 karakter.',
+
             'reference_number.max' =>
-                'Nomor referensi maksimal 255 karakter.',
+                'Nomor referensi maksimal 15 karakter.',
 
             'notes.max' =>
-                'Catatan maksimal 2000 karakter.',
-
+                'Catatan maksimal 50 karakter.',
+            
             'details.required' =>
                 'Tambahkan minimal satu rincian biaya.',
 
@@ -388,8 +393,11 @@ class RecordRealizationRequest extends FormRequest
             'details.*.unit_price.numeric' =>
                 'Harga satuan harus berupa angka.',
 
-            'details.*.unit_price.gt' =>
-                'Harga aktual harus lebih dari nol.',
+            'details.*.unit_price.max' =>
+                'Harga satuan maksimal Rp999.999.999',
+
+            'details.*.unit_price.min' =>
+                'Harga satuan minimal Rp10.000',
         ];
     }
 }

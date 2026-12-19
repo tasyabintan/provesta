@@ -31,7 +31,7 @@ final class BuyerBookingRequestUiController extends Controller
         $data = $request->validate([
             'unit_id' => ['required', 'integer', Rule::exists('units', 'id')->whereNull('deleted_at')],
             'planned_dp' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
-            'installment_count' => ['required', 'integer', 'min:1', 'max:36'],
+            'installment_count' => ['required', 'integer', 'min:1', 'max:120'],
             'first_due_date' => ['required', 'date', 'after_or_equal:today'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);

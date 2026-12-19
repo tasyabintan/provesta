@@ -30,10 +30,17 @@
                     <input type="hidden" name="installment_schedule_id" value="{{ $nearest['schedule_id'] }}">
                     <p class="subtle" style="margin:8px 0 0">Termin dan nominal ditentukan oleh sistem dan tidak dapat diubah.</p>
                 </div>
-                <label>Tanggal pembayaran <span class="pv-required" aria-hidden="true">*</span>
-                    <input type="date" name="payment_date" value="{{ old('payment_date', now()->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" required>
+                <label>Tanggal pembayaran
+                    @php
+                        // due_sort disediakan oleh BuyerDueTermService dalam format YYYY-MM-DD.
+                        $maxTanggalBayar = min(now()->format('Y-m-d'), $nearest['due_sort']);
+                    @endphp
+                    <input type="date" name="payment_date"
+                           value="{{ old('payment_date', $maxTanggalBayar) }}"
+                           max="{{ $maxTanggalBayar }}" required>
+                    <small class="subtle">Tanggal pembayaran maksimal {{ \Carbon\Carbon::parse($maxTanggalBayar)->format('d/m/Y') }} (tidak melewati jatuh tempo).</small>
                 </label>
-                <label class="form-full">Bukti transfer (JPG, PNG, atau PDF; maks. 4 MB) <span class="pv-required" aria-hidden="true">*</span>
+                <label class="form-full">Bukti transfer (JPG, PNG, atau PDF; maks. 4 MB)
                     <input type="file" name="proof" accept=".jpg,.jpeg,.png,.pdf" required>
                 </label>
                 <div class="form-full"><button type="submit" class="primary" id="send-proof">Kirim Bukti Transfer</button></div>

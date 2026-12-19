@@ -14,81 +14,71 @@ class AddBudgetDetailRequest extends FormRequest
     }
 
     public function rules(): array
-    {
-        return [
-            // Jenis biaya pembangunan.
-            'cost_type' => [
-                'required',
-                'string',
-                Rule::in(array_keys(BudgetDetail::COST_TYPES)),
-            ],
+{
+    return [
+        'cost_type' => [
+            'required',
+            'string',
+            Rule::in(array_keys(BudgetDetail::COST_TYPES)),
+        ],
 
-            // NULL berarti biaya bersama proyek.
-            'unit_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('units', 'id')
-                    ->whereNull('deleted_at'),
-            ],
+        'unit_id' => [
+            'nullable',
+            'integer',
+            Rule::exists('units', 'id')->whereNull('deleted_at'),
+        ],
 
-            // Material hanya diperlukan untuk kategori Material.
-            'material_id' => [
-                'exclude_unless:cost_type,material',
-                'required',
-                'integer',
-                Rule::exists('materials', 'id')
-                    ->whereNull('deleted_at'),
-            ],
+        'material_id' => [
+            'exclude_unless:cost_type,material',
+            'required',
+            'integer',
+            Rule::exists('materials', 'id')->whereNull('deleted_at'),
+        ],
 
-            // Nama item manual untuk biaya nonmaterial.
-            'item_name' => [
-                'exclude_if:cost_type,material',
-                'required',
-                'string',
-                'max:255',
-            ],
+        'item_name' => [
+            'exclude_if:cost_type,material',
+            'required',
+            'string',
+            'min:10',
+            'max:255',
+        ],
 
-            // Satuan manual untuk biaya nonmaterial.
-            'unit_name' => [
-                'exclude_if:cost_type,material',
-                'required',
-                'string',
-                'max:100',
-            ],
+        'unit_name' => [
+            'exclude_if:cost_type,material',
+            'required',
+            'string',
+            'min:2',
+            'max:100',
+        ],
 
-            // Kelompok pekerjaan pembangunan.
-            'work_component' => [
-                'required',
-                'string',
-                'max:255',
-            ],
+        'work_component' => [
+            'required',
+            'string',
+            'min:10',
+            'max:255',
+        ],
 
-            // Periode komponen biaya.
-            'period' => [
-                'nullable',
-                'string',
-                'max:30',
-            ],
+        'period' => [
+            'nullable',
+            'date_format:Y-m-d',
+        ],
 
-            // Volume kebutuhan.
-            'quantity' => [
-                'required',
-                'regex:/^(0|[1-9][0-9]{0,8})(\.[0-9]{1,3})?$/',
-                'numeric',
-                'gt:0',
-            ],
+        'quantity' => [
+            'required',
+            'regex:/^(0|[1-9][0-9]{0,8})(\.[0-9]{1,3})?$/',
+            'numeric',
+            'min:1',
+        ],
 
-            // Harga material diambil dari database.
-            // Harga nonmaterial diisi manual oleh Accounting.
-            'unit_price' => [
-                'exclude_if:cost_type,material',
-                'required',
-                'regex:/^(0|[1-9][0-9]{0,13})(\.[0-9]{1,2})?$/',
-                'numeric',
-                'gt:0',
-            ],
-        ];
-    }
+        'unit_price' => [
+            'exclude_if:cost_type,material',
+            'required',
+            'regex:/^(0|[1-9][0-9]{0,13})(\.[0-9]{1,2})?$/',
+            'numeric',
+            'gt:0',
+        ],
+    ];
+}
 
     public function messages(): array
     {
@@ -114,23 +104,29 @@ class AddBudgetDetailRequest extends FormRequest
             'item_name.required' =>
                 'Nama komponen biaya wajib diisi.',
 
+            'item_name.min' =>
+                'Nama komponen biaya minimal 10 karakter.',
+
             'item_name.max' =>
                 'Nama komponen maksimal 255 karakter.',
 
             'unit_name.required' =>
                 'Satuan komponen biaya wajib diisi.',
+            
+            'unit_name.min' =>
+                'Satuan minimal 2 karakter.',
 
             'unit_name.max' =>
                 'Satuan maksimal 100 karakter.',
 
             'work_component.required' =>
-                'Komponen pekerjaan wajib diisi.',
+                'Komponen pekerjaan minimal 10 karakter.',
 
             'work_component.max' =>
                 'Komponen pekerjaan maksimal 255 karakter.',
 
             'period.max' =>
-                'Periode maksimal 30 karakter.',
+                'Periode harus menggunakan format YYYY-MM-DD.',
 
             'quantity.required' =>
                 'Volume kebutuhan wajib diisi.',
@@ -139,7 +135,7 @@ class AddBudgetDetailRequest extends FormRequest
                 'Format volume tidak valid. Maksimal tiga angka desimal.',
 
             'quantity.gt' =>
-                'Volume harus lebih dari nol.',
+                'Volume minimal 1.',
 
             'unit_price.required' =>
                 'Estimasi harga satuan wajib diisi.',

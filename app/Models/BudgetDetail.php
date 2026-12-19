@@ -35,6 +35,7 @@ class BudgetDetail extends Model
     protected function casts(): array
     {
         return [
+            'period' => 'date:Y-m-d',
             'quantity' => 'decimal:3',
             'unit_price' => 'decimal:2',
             'total_amount' => 'decimal:2'

@@ -1093,7 +1093,8 @@
                             <input
                                 type="text"
                                 name="reference_number" required
-                                maxlength="255"
+                                minlenght="10"
+                                maxlength="15"
                                 value="{{ old(
                                     'reference_number'
                                 ) }}"
@@ -1108,7 +1109,7 @@
 
                             <textarea
                                 name="notes"
-                                maxlength="2000"
+                                maxlength="80"
                                 placeholder="Keterangan biaya pembangunan..."
                             >{{ old('notes') }}</textarea>
 

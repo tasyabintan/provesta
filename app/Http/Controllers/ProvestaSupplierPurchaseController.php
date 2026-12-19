@@ -74,25 +74,30 @@ class ProvestaSupplierPurchaseController extends Controller
         $this->writeAllowed($request);
 
         $data = $request->validate([
-
             'name' => [
                 'required',
                 'string',
                 'max:255',
+                'regex:/\A(?=(?:.*\p{L}){3,}).+\z/u',
             ],
-
             'address' => [
                 'required',
                 'string',
                 'max:2000',
             ],
-
             'phone' => [
                 'required',
                 'string',
-                'max:30',
+                'regex:/\A[0-9]{10,15}\z/',
             ],
-
+        ], [
+            'name.required' => 'Nama supplier wajib diisi.',
+            'name.regex' => 'Nama supplier minimal harus mengandung 3 huruf.',
+            'name.max' => 'Nama supplier maksimal 255 karakter.',
+            'phone.required' => 'Nomor telepon wajib diisi.',
+            'phone.regex' => 'Nomor telepon harus berisi 10 sampai 15 digit angka.',
+            'address.required' => 'Alamat wajib diisi.',
+            'address.max' => 'Alamat maksimal 2.000 karakter.',
         ]);
 
         $supplier = Supplier::create($data);
@@ -147,25 +152,30 @@ class ProvestaSupplierPurchaseController extends Controller
         $this->writeAllowed($request);
 
         $data = $request->validate([
-
             'name' => [
                 'required',
                 'string',
                 'max:255',
+                'regex:/\A(?=(?:.*\p{L}){3,}).+\z/u',
             ],
-
             'address' => [
                 'required',
                 'string',
                 'max:2000',
             ],
-
             'phone' => [
                 'required',
                 'string',
-                'max:30',
+                'regex:/\A[0-9]{10,15}\z/',
             ],
-
+        ], [
+            'name.required' => 'Nama supplier wajib diisi.',
+            'name.regex' => 'Nama supplier minimal harus mengandung 3 huruf.',
+            'name.max' => 'Nama supplier maksimal 255 karakter.',
+            'phone.required' => 'Nomor telepon wajib diisi.',
+            'phone.regex' => 'Nomor telepon harus berisi 10 sampai 15 digit angka.',
+            'address.required' => 'Alamat wajib diisi.',
+            'address.max' => 'Alamat maksimal 2.000 karakter.',
         ]);
 
         $supplier->update($data);
