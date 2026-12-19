@@ -14,6 +14,12 @@
         'in_progress' => 'construction-in-progress',
         'completed' => 'construction-completed',
     ];
+
+    $unitTypes = [
+        'Rumah Kos (Rukost)',
+        'Rumah',
+        'Rumah Toko (Ruko)',
+    ];
 @endphp
 
 <style>
@@ -63,6 +69,62 @@
     font-size:13px;
     color:#5d6880;
     margin:7px 0
+}
+
+/* SPESIFIKASI DESKRIPSI UNIT */
+.spec-box{
+    display:grid;
+    gap:12px;
+    padding:14px;
+    border:1px solid #dce0e7;
+    border-radius:10px;
+    background:#f8fafc;
+    margin-top:6px
+}
+
+.spec-group-title{
+    font-size:12px;
+    font-weight:700;
+    color:#475569;
+    margin-bottom:6px
+}
+
+.spec-options{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    align-items:center
+}
+
+.spec-option{
+    display:inline-flex !important;
+    flex-direction:row !important;
+    align-items:center;
+    gap:7px;
+    font-weight:500 !important;
+    color:#162032;
+    cursor:pointer;
+    margin:0 !important
+}
+
+.spec-option input[type="radio"]{
+    width:auto !important;
+    margin:0
+}
+
+.spec-option.is-disabled{
+    opacity:0.45;
+    cursor:not-allowed
+}
+
+.spec-preview{
+    font-size:13px;
+    font-weight:600;
+    color:#162032;
+    background:#fff;
+    border:1px solid #dce0e7;
+    border-radius:8px;
+    padding:9px 12px
 }
 
 /* HEADER FORM DAN TABEL */
@@ -277,11 +339,20 @@
         <label>
             Tipe unit
 
-            <input
-                name="type"
-                maxlength="255"
-                value="{{ old('type', $editingUnit->type) }}"
-                placeholder="Studio">
+            <select name="type" required>
+                <option value="" disabled
+                    @selected(!old('type', $editingUnit->type))>
+                    Pilih tipe unit
+                </option>
+
+                @foreach($unitTypes as $typeOption)
+                    <option
+                        value="{{ $typeOption }}"
+                        @selected(old('type', $editingUnit->type) === $typeOption)>
+                        {{ $typeOption }}
+                    </option>
+                @endforeach
+            </select>
         </label>
 
         <label>
@@ -290,6 +361,7 @@
             <input
                 name="location"
                 required
+                minlength="5"
                 maxlength="255"
                 value="{{ old('location', $editingUnit->location) }}"
                 placeholder="Bekasi">
@@ -302,18 +374,54 @@
                 name="sale_price"
                 required
                 type="number"
-                min="0.01"
+                min="500000000"
                 step="0.01"
                 value="{{ old('sale_price', $editingUnit->sale_price) }}">
         </label>
 
-        <label class="form-full">
-            Deskripsi
+        <div class="form-full">
+            <label style="margin-bottom:4px">Deskripsi (Spesifikasi Unit)</label>
+            <input type="hidden" name="description" class="spec-description-input" value="{{ old('description', $editingUnit->description) }}">
 
-            <textarea
-                name="description"
-                rows="3">{{ old('description', $editingUnit->description) }}</textarea>
-        </label>
+            <div class="spec-box" data-spec-builder>
+                <div>
+                    <div class="spec-group-title">1. Pilih Jumlah Lantai</div>
+                    <div class="spec-options">
+                        <label class="spec-option">
+                            <input type="radio" name="spec_floor" value="2 lantai"> 2 lantai
+                        </label>
+                        <label class="spec-option">
+                            <input type="radio" name="spec_floor" value="3 lantai"> 3 lantai
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="spec-group-title">2. Pilih Jumlah Kamar</div>
+                    <div class="spec-options">
+                        <label class="spec-option">
+                            <input type="radio" name="spec_room" value="4 kamar"> 4 kamar
+                        </label>
+                        <label class="spec-option">
+                            <input type="radio" name="spec_room" value="6 kamar"> 6 kamar
+                        </label>
+                        <label class="spec-option">
+                            <input type="radio" name="spec_room" value="10 kamar"> 10 kamar
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="spec-group-title">3. Luas Bangunan (Otomatis)</div>
+                    <input type="text" class="unit-readonly spec-area-display" readonly placeholder="Pilih lantai dan kamar terlebih dahulu">
+                </div>
+
+                <div>
+                    <div class="spec-group-title">Hasil Deskripsi yang Disimpan:</div>
+                    <div class="spec-preview">-</div>
+                </div>
+            </div>
+        </div>
 
         <div class="form-full">
 
@@ -427,11 +535,20 @@
         <label>
             Tipe unit
 
-            <input
-                name="type"
-                maxlength="255"
-                value="{{ old('type') }}"
-                placeholder="Studio">
+            <select name="type" required>
+                <option value="" disabled
+                    @selected(!old('type'))>
+                    Pilih tipe unit
+                </option>
+
+                @foreach($unitTypes as $typeOption)
+                    <option
+                        value="{{ $typeOption }}"
+                        @selected(old('type') === $typeOption)>
+                        {{ $typeOption }}
+                    </option>
+                @endforeach
+            </select>
         </label>
 
         <label>
@@ -440,6 +557,7 @@
             <input
                 name="location"
                 required
+                minlength="5"
                 maxlength="255"
                 value="{{ old('location') }}"
                 placeholder="Bekasi">
@@ -452,7 +570,7 @@
                 name="sale_price"
                 required
                 type="number"
-                min="0.01"
+                min="500000000"
                 step="0.01"
                 value="{{ old('sale_price') }}">
         </label>
@@ -512,13 +630,49 @@
             Informasi Tambahan
         </div>
 
-        <label class="form-full">
-            Deskripsi
+        <div class="form-full">
+            <label style="margin-bottom:4px">Deskripsi (Spesifikasi Unit)</label>
+            <input type="hidden" name="description" class="spec-description-input" value="{{ old('description') }}">
 
-            <textarea
-                name="description"
-                rows="2">{{ old('description') }}</textarea>
-        </label>
+            <div class="spec-box" data-spec-builder>
+                <div>
+                    <div class="spec-group-title">1. Pilih Jumlah Lantai</div>
+                    <div class="spec-options">
+                        <label class="spec-option">
+                            <input type="radio" name="spec_floor" value="2 lantai"> 2 lantai
+                        </label>
+                        <label class="spec-option">
+                            <input type="radio" name="spec_floor" value="3 lantai"> 3 lantai
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="spec-group-title">2. Pilih Jumlah Kamar</div>
+                    <div class="spec-options">
+                        <label class="spec-option">
+                            <input type="radio" name="spec_room" value="4 kamar"> 4 kamar
+                        </label>
+                        <label class="spec-option">
+                            <input type="radio" name="spec_room" value="6 kamar"> 6 kamar
+                        </label>
+                        <label class="spec-option">
+                            <input type="radio" name="spec_room" value="10 kamar"> 10 kamar
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="spec-group-title">3. Luas Bangunan (Otomatis)</div>
+                    <input type="text" class="unit-readonly spec-area-display" readonly placeholder="Pilih lantai dan kamar terlebih dahulu">
+                </div>
+
+                <div>
+                    <div class="spec-group-title">Hasil Deskripsi yang Disimpan:</div>
+                    <div class="spec-preview">-</div>
+                </div>
+            </div>
+        </div>
 
         <label class="form-full">
             Foto unit (JPG, PNG, WebP, maksimal 4 MB)
@@ -871,5 +1025,77 @@
     </div>
 
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const specRules = {
+        '2 lantai': {
+            '4 kamar': 'Luas Bangunan 115 m²',
+            '6 kamar': 'Luas Bangunan 155 m²',
+        },
+        '3 lantai': {
+            '6 kamar': 'Luas Bangunan 190 m²',
+            '10 kamar': 'Luas Bangunan 250 m²',
+        }
+    };
+
+    document.querySelectorAll('[data-spec-builder]').forEach((builder) => {
+        const hiddenInput = builder.parentElement.querySelector('.spec-description-input');
+        const floorRadios = builder.querySelectorAll('input[name="spec_floor"]');
+        const roomRadios = builder.querySelectorAll('input[name="spec_room"]');
+        const areaDisplay = builder.querySelector('.spec-area-display');
+        const preview = builder.querySelector('.spec-preview');
+
+        const updateSpec = () => {
+            const selectedFloor = builder.querySelector('input[name="spec_floor"]:checked')?.value || '';
+            const allowedRooms = selectedFloor ? Object.keys(specRules[selectedFloor] || {}) : [];
+
+            roomRadios.forEach((radio) => {
+                const isAllowed = selectedFloor && allowedRooms.includes(radio.value);
+                radio.disabled = !isAllowed;
+                radio.closest('.spec-option').classList.toggle('is-disabled', !isAllowed);
+                if (!isAllowed && radio.checked) {
+                    radio.checked = false;
+                }
+            });
+
+            const selectedRoom = builder.querySelector('input[name="spec_room"]:checked')?.value || '';
+            const autoArea = (selectedFloor && selectedRoom && specRules[selectedFloor]?.[selectedRoom]) || '';
+
+            areaDisplay.value = autoArea;
+
+            if (selectedFloor && selectedRoom && autoArea) {
+                const resultText = `${selectedFloor}, ${selectedRoom}, ${autoArea}`;
+                hiddenInput.value = resultText;
+                preview.textContent = resultText;
+            } else {
+                preview.textContent = hiddenInput.value || '-';
+            }
+        };
+
+        // Pre-fill saat mode Edit Unit jika data lama sesuai format
+        const initialVal = hiddenInput.value || '';
+        if (initialVal.includes('2 lantai')) {
+            const el = builder.querySelector('input[name="spec_floor"][value="2 lantai"]');
+            if (el) el.checked = true;
+        } else if (initialVal.includes('3 lantai')) {
+            const el = builder.querySelector('input[name="spec_floor"][value="3 lantai"]');
+            if (el) el.checked = true;
+        }
+        updateSpec();
+
+        ['4 kamar', '6 kamar', '10 kamar'].forEach((roomVal) => {
+            if (initialVal.includes(roomVal)) {
+                const el = builder.querySelector(`input[name="spec_room"][value="${roomVal}"]`);
+                if (el && !el.disabled) el.checked = true;
+            }
+        });
+        updateSpec();
+
+        floorRadios.forEach((r) => r.addEventListener('change', updateSpec));
+        roomRadios.forEach((r) => r.addEventListener('change', updateSpec));
+    });
+});
+</script>
 
 @endsection

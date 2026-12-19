@@ -16,9 +16,9 @@ class UpdateUnitRequest extends FormRequest
     {
         return [
             'code' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('units', 'code')->ignore($this->route('unit'))],
-            'type' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'location' => ['sometimes', 'required', 'string', 'max:255'],
-            'sale_price' => ['sometimes', 'required', 'numeric', 'gt:0', 'decimal:0,2'],
+            'type' => ['sometimes', 'required', 'string', 'in:Rumah Kos (Rukost),Rumah,Rumah Toko (Ruko)'],
+            'location' => ['sometimes', 'required', 'string', 'min:5', 'max:255'],
+            'sale_price' => ['sometimes', 'required', 'numeric', 'min:500000000', 'decimal:0,2'],
             'description' => ['sometimes', 'nullable', 'string'],
         ];
     }

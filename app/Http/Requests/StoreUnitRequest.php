@@ -15,9 +15,9 @@ class StoreUnitRequest extends FormRequest
     {
         return [
             'code_token' => ['required', 'string'],
-            'type' => ['nullable', 'string', 'max:255'],
-            'location' => ['required', 'string', 'max:255'],
-            'sale_price' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
+            'type' => ['required', 'string', 'in:Rumah Kos (Rukost),Rumah,Rumah Toko (Ruko)'],
+            'location' => ['required', 'string', 'min:5', 'max:255'],
+            'sale_price' => ['required', 'numeric', 'min:500000000', 'decimal:0,2'],
             'description' => ['nullable', 'string'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
 
