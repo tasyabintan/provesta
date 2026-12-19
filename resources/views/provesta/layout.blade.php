@@ -95,6 +95,41 @@ nav[role="navigation"] svg {
 }
 
         .pv-required{color:#b42335;font-weight:700;margin-left:3px}
+
+        /* Independent scrolling: sidebar dan konten utama terpisah (desktop) */
+        @media (min-width: 701px) {
+            html, body {
+                height: 100%;
+                overflow: hidden;
+            }
+            .shell {
+                height: 100vh;
+                overflow: hidden;
+            }
+            .sidebar {
+                height: 100vh;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                scrollbar-width: thin;
+                scrollbar-color: #3c4b66 transparent;
+            }
+            .main {
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            .topbar {
+                flex-shrink: 0;
+            }
+            .content {
+                flex: 1;
+                width: 100%;
+                max-width: none;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+            }
+        }
     </style>
 
 </head>
